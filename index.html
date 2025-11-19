@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI SmartNotes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Animated Background Overlay -->
+        <div class="background-overlay">
+            <div class="bg-orb bg-orb-purple"></div>
+            <div class="bg-orb bg-orb-yellow"></div>
+        </div>
+
+        <div class="app-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-content">
+                    <!-- Stats -->
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">Overview</h3>
+                        <div class="stats-container">
+                            <div class="stat-card">
+                                <div class="stat-left">
+                                    <svg class="stat-icon purple" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="4" y1="9" x2="20" y2="9"></line>
+                                        <line x1="4" y1="15" x2="20" y2="15"></line>
+                                        <line x1="10" y1="3" x2="8" y2="21"></line>
+                                        <line x1="16" y1="3" x2="14" y2="21"></line>
+                                    </svg>
+                                    <span class="stat-label">Total Notes</span>
+                                </div>
+                                <span class="stat-value" id="totalNotesCount">0</span>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-left">
+                                    <svg class="stat-icon yellow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                    </svg>
+                                    <span class="stat-label">Favorites</span>
+                                </div>
+                                <span class="stat-value" id="favoritesCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">Categories</h3>
+                        <div class="categories-container" id="categoriesContainer">
+                            <!-- Categories will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- AI Insights -->
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">AI Insights</h3>
+                        <div class="insights-card">
+                            <div class="insight-content">
+                                <svg class="insight-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                    <polyline points="17 6 23 6 23 12"></polyline>
+                                </svg>
+                                <div>
+                                    <p class="insight-label">Most Active Category</p>
+                                    <p class="insight-value" id="mostActiveCategory">General (45%)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">Quick Actions</h3>
+                        <div class="quick-actions">
+                            <button class="quick-action-btn" onclick="exportNotes()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                Export
+                            </button>
+                            <label class="quick-action-btn import-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                Import
+                                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importNotes(event)">
+                            </label>
+                            <button class="quick-action-btn" onclick="toggleTheme()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="5"></circle>
+                                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                </svg>
+                                Theme
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <header class="app-header">
+                    <div class="header-content">
+                        <div class="header-left">
+                            <div class="logo-icon">
+                                <svg class="icon-large" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path>
+                                    <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"></path>
+                                </svg>
+                            </div>
+                            <div class="header-text">
+                                <h1 class="app-title">AI SmartNotes</h1>
+                                <p class="app-subtitle">Intelligent note-taking powered by AI</p>
+                            </div>
+                        </div>
+
+                        <div class="header-right">
+                            <div class="search-container">
+                                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <path d="m21 21-4.35-4.35"></path>
+                                </svg>
+                                <input type="text" class="search-input" placeholder="Search notes... (Ctrl+K)" id="searchInput">
+                                <div class="advanced-filters hidden" id="advancedFilters">
+                                    <div class="filter-options">
+                                        <label>
+                                            <input type="checkbox" id="filterFavorites"> Favorites Only
+                                        </label>
+                                        <label>
+                                            <input type="checkbox" id="filterRecent"> Recent (Last 7 days)
+                                        </label>
+                                        <select id="tagFilter">
+                                            <option value="">All Tags</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="view-toggle-btn" id="viewToggleBtn" title="Toggle view">
+                                <svg class="icon-small" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                                </svg>
+                            </button>
+
+                            <button class="gradient-btn" id="aiAssistantBtn">
+                                <svg class="icon-small btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+                                    <path d="M5 3v4"></path>
+                                    <path d="M19 17v4"></path>
+                                    <path d="M3 5h4"></path>
+                                    <path d="M17 19h4"></path>
+                                </svg>
+                                AI Assistant
+                            </button>
+
+                            <button class="gradient-btn" id="newNoteBtn">
+                                <svg class="icon-small btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14"></path>
+                                    <path d="M12 5v14"></path>
+                                </svg>
+                                New Note
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Notes Container -->
+                <div class="notes-wrapper">
+                    <div class="notes-container notes-grid" id="notesContainer">
+                        <!-- Notes will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Panel -->
+            <div class="ai-assistant hidden" id="aiAssistant">
+                <div class="assistant-header">
+                    <div class="assistant-title-container">
+                        <div class="assistant-title-wrapper">
+                            <div class="assistant-icon">
+                                <svg class="assistant-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+                                </svg>
+                            </div>
+                            <h2 class="assistant-title">AI Assistant</h2>
+                        </div>
+                        <button class="assistant-close" id="closeAssistantBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 6 6 18"></path>
+                                <path d="m6 6 12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="assistant-subtitle">Get intelligent suggestions for your notes</p>
+                </div>
+
+                <div class="ai-features-section">
+                    <h3 class="features-title">Quick Actions</h3>
+                    <div class="features-grid">
+                        <button class="feature-card" onclick="generateRealAISuggestions()">
+                            <svg class="feature-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path>
+                                <path d="M9 18h6"></path>
+                                <path d="M10 22h4"></path>
+                            </svg>
+                            <p class="feature-title">Smart Suggestions</p>
+                            <p class="feature-description">Get AI-powered writing tips</p>
+                        </button>
+                        <button class="feature-card" onclick="generateSummary()">
+                            <svg class="feature-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            <p class="feature-title">Auto Summary</p>
+                            <p class="feature-description">Summarize long notes instantly</p>
+                        </button>
+                        <button class="feature-card" onclick="checkGrammar()">
+                            <svg class="feature-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            <p class="feature-title">Grammar Check</p>
+                            <p class="feature-description">Fix grammar and spelling</p>
+                        </button>
+                        <button class="feature-card" onclick="generateContentIdeas()">
+                            <svg class="feature-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path>
+                            </svg>
+                            <p class="feature-title">Content Ideas</p>
+                            <p class="feature-description">Generate related topics</p>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="suggestions-section" id="suggestionsSection">
+                    <div class="empty-suggestions">
+                        <svg class="empty-brain-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path>
+                        </svg>
+                        <p class="empty-title">No suggestions yet</p>
+                        <p class="empty-subtitle">Ask me anything or use quick actions</p>
+                    </div>
+                </div>
+
+                <div class="assistant-input-section">
+                    <div class="input-wrapper">
+                        <input type="text" class="assistant-input" placeholder="Ask AI anything..." id="aiInput">
+                        <button class="send-btn gradient-btn" onclick="handleAIQuery()">
+                            <svg class="send-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Note Editor Modal -->
+    <div class="editor-overlay hidden" id="editorOverlay">
+        <div class="editor-modal">
+            <div class="editor-header">
+                <h2 class="editor-title">
+                    <div class="title-icon">
+                        <svg class="sparkles-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+                        </svg>
+                    </div>
+                    Edit Note
+                </h2>
+                <div class="editor-actions">
+                    <button class="editor-btn" onclick="shareNote(currentNote.id)" title="Share Note">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                            <polyline points="16 6 12 2 8 6"></polyline>
+                            <line x1="12" y1="2" x2="12" y2="15"></line>
+                        </svg>
+                    </button>
+                    <button class="save-btn gradient-btn" onclick="saveNote()">
+                        <svg class="btn-icon-small" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        Save
+                    </button>
+                    <button class="close-btn" onclick="closeEditor()">
+                        <svg class="close-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="editor-body">
+                <div class="editor-form">
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="title-input" placeholder="Enter note title..." id="noteTitle">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label class="form-label">Category</label>
+                            <select class="category-select" id="noteCategory">
+                                <option value="General">General</option>
+                                <option value="Work">Work</option>
+                                <option value="Personal">Personal</option>
+                                <option value="Ideas">Ideas</option>
+                                <option value="Research">Research</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group flex-1">
+                            <label class="form-label">Add Tags</label>
+                            <div class="tag-input-container">
+                                <input type="text" class="tag-input" placeholder="Add tag..." id="tagInput">
+                                <button class="add-tag-btn" onclick="addTag()">Add</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tags-display" id="tagsDisplay"></div>
+
+                    <div class="form-group">
+                        <label class="form-label">Content</label>
+                        <div class="rich-text-container">
+                            <div class="rich-text-toolbar">
+                                <button type="button" onclick="formatText('bold')" title="Bold"><strong>B</strong></button>
+                                <button type="button" onclick="formatText('italic')" title="Italic"><em>I</em></button>
+                                <button type="button" onclick="formatText('underline')" title="Underline"><u>U</u></button>
+                                <button type="button" onclick="insertBulletList()" title="Bullet List">•</button>
+                                <button type="button" onclick="insertNumberedList()" title="Numbered List">1.</button>
+                            </div>
+                            <textarea class="content-textarea" placeholder="Start writing your note..." id="noteContent"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="ai-suggestions-box">
+                        <div class="suggestions-header">
+                            <h3 class="suggestions-title">
+                                <svg class="suggestions-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+                                </svg>
+                                AI Suggestions
+                            </h3>
+                            <button class="generate-btn" onclick="generateRealAISuggestions()">Generate</button>
+                        </div>
+                        <div id="noteSuggestions">
+                            <p class="no-suggestions">Click Generate to get AI-powered suggestions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Help -->
+    <div class="keyboard-shortcuts hidden" id="keyboardShortcuts">
+        <h4>Keyboard Shortcuts</h4>
+        <div class="shortcut-item"><kbd>Ctrl/Cmd + N</kbd> New Note</div>
+        <div class="shortcut-item"><kbd>Ctrl/Cmd + K</kbd> Search</div>
+        <div class="shortcut-item"><kbd>Ctrl/Cmd + S</kbd> Save</div>
+        <div class="shortcut-item"><kbd>Escape</kbd> Close</div>
+        <button class="close-shortcuts" onclick="toggleShortcuts()">Got it</button>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
